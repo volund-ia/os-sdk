@@ -156,16 +156,6 @@ new VolundOS({
 });
 ```
 
-## Instalar antes da publicação no NPM (beta)
-
-Enquanto `@volund-ia/sdk` não está publicado:
-
-```bash
-npm install anaraque-l/volund-sdk   # do GitHub (builda no install via `prepare`)
-# ou um tarball:
-npm pack && npm install ./volund-sdk-0.2.0.tgz
-```
-
 ## Timeouts e runs longos
 
 O SDK tem **dois** timeouts, e **nenhum** limita a duração total do run:
@@ -196,6 +186,32 @@ npm run check:protocol  # garante o contrato em sincronia com o volund-os
 O contrato de eventos é **vendorado** de `volund-os` em `src/protocol/events.ts`
 — ver [`src/protocol/README.md`](src/protocol/README.md). Atualize só via
 `npm run sync:protocol`.
+
+### Consumir um commit que ainda não foi publicado
+
+O release sai por tag (`v*` dispara o workflow). Entre o merge e a publicação, um
+consumidor tem dois caminhos.
+
+**Direto do repositório** — rode no projeto que consome:
+
+```bash
+npm install volund-ia/os-sdk            # ou volund-ia/os-sdk#v0.4.0
+```
+
+**Por tarball**, quando o consumidor não deve alcançar o Git. São dois
+diretórios diferentes, e é o que torna fácil errar:
+
+```bash
+cd /caminho/do/os-sdk && npm pack       # gera volund-ia-sdk-<versão>.tgz AQUI
+cd /caminho/do/projeto
+npm install /caminho/do/os-sdk/volund-ia-sdk-0.4.0.tgz
+```
+
+O `prepare` cobre os dois, em momentos diferentes: na instalação via Git ele roda
+no consumidor, depois do clone; no `npm pack` ele roda ANTES de empacotar, então
+o tarball já sai com o `dist/` dentro. Por isso o `dist/` não é versionado em
+nenhum dos casos. O nome do arquivo achata o escopo: `@volund-ia/sdk` vira
+`volund-ia-sdk-<versão>.tgz`.
 
 ## Licença
 
