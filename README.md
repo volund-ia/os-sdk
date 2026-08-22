@@ -190,15 +190,28 @@ O contrato de eventos é **vendorado** de `volund-os` em `src/protocol/events.ts
 ### Consumir um commit que ainda não foi publicado
 
 O release sai por tag (`v*` dispara o workflow). Entre o merge e a publicação, um
-consumidor pode apontar direto para o repositório ou para um tarball local:
+consumidor tem dois caminhos.
+
+**Direto do repositório** — rode no projeto que consome:
 
 ```bash
 npm install volund-ia/os-sdk            # ou volund-ia/os-sdk#v0.4.0
-npm pack && npm install ./volund-ia-sdk-0.4.0.tgz
 ```
 
-O `prepare` builda no install, então o `dist/` não precisa estar versionado. O
-nome do tarball achata o escopo: `@volund-ia/sdk` vira `volund-ia-sdk-<versão>`.
+**Por tarball**, quando o consumidor não deve alcançar o Git. São dois
+diretórios diferentes, e é o que torna fácil errar:
+
+```bash
+cd /caminho/do/os-sdk && npm pack       # gera volund-ia-sdk-<versão>.tgz AQUI
+cd /caminho/do/projeto
+npm install /caminho/do/os-sdk/volund-ia-sdk-0.4.0.tgz
+```
+
+O `prepare` cobre os dois, em momentos diferentes: na instalação via Git ele roda
+no consumidor, depois do clone; no `npm pack` ele roda ANTES de empacotar, então
+o tarball já sai com o `dist/` dentro. Por isso o `dist/` não é versionado em
+nenhum dos casos. O nome do arquivo achata o escopo: `@volund-ia/sdk` vira
+`volund-ia-sdk-<versão>.tgz`.
 
 ## Licença
 
