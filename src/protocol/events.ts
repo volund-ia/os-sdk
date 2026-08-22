@@ -155,6 +155,26 @@ export interface AwaitingInputEvent {
   kind: "vault" | "approval";
 }
 
+/**
+ * O agente abriu um card de pergunta e está BLOQUEADO esperando a resposta.
+ *
+ * Não é `awaiting_input`, e a diferença é de substância: aquele é uma pausa que
+ * ENCERRA o stream, enquanto aqui o MESMO turno continua assim que a resposta
+ * chega — a tool está em poll, não morta. Por isso dá para responder sem
+ * abandonar o `for await`.
+ *
+ * Responda com `volund.questions.answer(request_id, answers)`. Sem resposta, a
+ * tool desiste em ~10 minutos e o agente encerra o turno dizendo que aguarda; o
+ * card continua respondível depois disso.
+ */
+export interface QuestionAskedEvent {
+  type: "question_asked";
+  /** Aceito direto em `volund.questions.answer`. */
+  request_id: string;
+  /** Payload do card: [{question, header?, multiSelect?, options[]}]. */
+  questions: unknown;
+}
+
 /** Último evento de um stream que termina normalmente (origem: result). */
 export interface RunFinishedEvent {
   type: "run_finished";
@@ -176,6 +196,7 @@ export type VolundEvent =
   | ToolCallEvent
   | ToolResultEvent
   | AwaitingInputEvent
+  | QuestionAskedEvent
   | RunFinishedEvent;
 
 /** Todos os literais de `type` (útil p/ exhaustiveness/validação). */
@@ -219,6 +240,7 @@ export type VolundErrorCode =
   | "invalid_api_key" // 401
   | "forbidden" // 403
   | "agent_not_found" // 404
-  | "run_not_found" // 404
+  | "run_not_found"
+  | "question_not_found" // 404
   | "run_busy" // 409 — já há um run ativo na thread (só na continuação)
   | "internal_error"; // 5xx
