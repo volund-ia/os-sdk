@@ -116,6 +116,7 @@ export function errorFromApiResponse(
       return new VolundForbiddenError(message);
     case "agent_not_found":
     case "run_not_found":
+    case "question_not_found":
       return new VolundNotFoundError(message, code);
     case "run_busy":
       return new VolundRunBusyError(message);

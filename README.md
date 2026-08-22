@@ -91,8 +91,36 @@ for await (const ev of run.stream()) {
 
 `volund.approvals`: `approve(id)`, `reject(id, { note? })`, `decide(id, "approve" | "reject", { note? })`.
 
+## Perguntas do agente
+
+Quando o agente abre um card de pergunta, o stream emite `question_asked` e a
+tool do outro lado fica bloqueada esperando. Responda e o **mesmo turno** segue:
+
+```ts
+for await (const ev of run.stream()) {
+  if (ev.type === "question_asked") {
+    // desenhe o card com ev.questions e colete a escolha
+    await volund.questions.answer(ev.request_id, { "Qual sprint?": "Sprint 4" });
+  }
+}
+```
+
+`volund.questions`: `answer(id, answers)`, `skip(id)`.
+
+Repare que aqui **não** é `awaiting_input`: aquele é uma pausa que encerra o
+stream, enquanto `question_asked` mantém o `for await` vivo — é por isso que dá
+para responder sem sair do laço. Sem resposta, a tool desiste em ~10 minutos e o
+agente encerra o turno dizendo que aguarda; o card continua respondível.
+
+As chaves de `answers` são os textos das perguntas, como vieram em
+`ev.questions`.
+
 ## Notas
 
+- **0.4.0:** novo evento `question_asked` e novo `volund.questions`
+  (`answer`/`skip`). Aditivo no wire; se você faz *exhaustive switch* em
+  `ev.type`, adicione um `case "question_asked"`. Também novo o código de erro
+  `question_not_found`.
 - **0.3.0:** `AwaitingInputEvent.kind` agora inclui `"approval"` (além de `"vault"`).
   Aditivo no wire; se você faz *exhaustive switch* em `ev.kind`, adicione um `case "approval"`.
 - **`stream()` é consumível uma única vez** (é um stream de rede). Não combine

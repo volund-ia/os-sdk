@@ -19,6 +19,7 @@ export {
   type DecideOptions,
   type DecideResult,
 } from "./approvals";
+export { Questions, type QuestionAnswers, type AnswerResult } from "./questions";
 export { Run, type RunResult } from "./run";
 
 // Parser SSE (útil p/ quem consome a API diretamente, sem o cliente)
@@ -49,6 +50,7 @@ export {
   type ToolCallEvent,
   type ToolResultEvent,
   type AwaitingInputEvent,
+  type QuestionAskedEvent,
   type RunFinishedEvent,
   type VolundFileInput,
   type ExecutionMode,

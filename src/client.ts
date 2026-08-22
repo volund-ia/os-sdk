@@ -9,6 +9,7 @@ import { Agents } from "./agents";
 import { Approvals } from "./approvals";
 import { VolundError } from "./errors";
 import type { HttpConfig } from "./http";
+import { Questions } from "./questions";
 
 /** Endpoint de produção do Volund OS (decisão de proposta §6). */
 const DEFAULT_BASE_URL = "https://os.volund.com.br";
@@ -53,6 +54,8 @@ export class VolundOS {
   readonly agents: Agents;
   /** Decisão de aprovações HITL (approve/reject) — ver `awaiting_input{kind:"approval"}`. */
   readonly approvals: Approvals;
+  /** Resposta a cards de pergunta — ver `question_asked`. */
+  readonly questions: Questions;
 
   constructor(config: VolundOSConfig) {
     if (!config?.apiKey || typeof config.apiKey !== "string") {
@@ -80,5 +83,6 @@ export class VolundOS {
 
     this.agents = new Agents(http);
     this.approvals = new Approvals(http);
+    this.questions = new Questions(http);
   }
 }
