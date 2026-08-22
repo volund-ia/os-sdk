@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { parseVolundSSE } from "../src/sse";
-import type { VolundEvent } from "../src/protocol/events";
+import type { VolundEvent, VolundEventType } from "../src/protocol/events";
 
 /** Constrói um ReadableStream<Uint8Array> a partir de pedaços de texto. */
 function streamFromChunks(chunks: string[]): ReadableStream<Uint8Array> {
@@ -82,5 +82,39 @@ describe("parseVolundSSE", () => {
     const wire = frame({ type: "awaiting_input", request_id: "req_9", kind: "vault" });
     const events = await collect(streamFromChunks([wire]));
     expect(events[0]).toEqual({ type: "awaiting_input", request_id: "req_9", kind: "vault" });
+  });
+});
+
+/**
+ * O allowlist do parser precisa cobrir a união INTEIRA.
+ *
+ * `KNOWN_TYPES` é um `Set<VolundEventType>`: o compilador exige que cada item
+ * seja um tipo válido, e não que TODOS estejam lá. Um evento novo na união
+ * compila, exporta, aparece na doc — e é descartado em silêncio pelo parser.
+ *
+ * Foi o que aconteceu com `question_asked` na 0.4.0: o tipo entrou, o allowlist
+ * não, e o evento chegava ao cliente como se nunca tivesse sido emitido. O
+ * sintoma era o pior possível — o turno pendurava exatamente como antes da
+ * feature existir.
+ */
+describe("KNOWN_TYPES cobre a união VolundEvent", () => {
+  it("todo tipo do contrato passa por isVolundEvent", async () => {
+    const todos: VolundEventType[] = [
+      "run_started",
+      "thinking_delta",
+      "assistant_text_delta",
+      "tool_call",
+      "tool_result",
+      "awaiting_input",
+      "question_asked",
+      "run_finished",
+    ];
+    for (const type of todos) {
+      const eventos = await collect(streamFromChunks([`data: ${JSON.stringify({ type })}\n\n`]));
+      expect(
+        eventos.map((e) => e.type),
+        `"${type}" foi descartado pelo parser`,
+      ).toEqual([type]);
+    }
   });
 });

@@ -30,6 +30,7 @@ const KNOWN_TYPES: ReadonlySet<VolundEventType> = new Set<VolundEventType>([
   "tool_call",
   "tool_result",
   "awaiting_input",
+  "question_asked",
   "run_finished",
 ]);
 
